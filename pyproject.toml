@@ -114,7 +114,9 @@ classifiers = [
 dependencies = [
     "juliacall==0.9.27",
     "numpy>=1.13.0,<3.0.0",
-    "juliapkg>=0.1"
+    "juliapkg>=0.1",
+    "scipy",
+    "scikit-sparse"
 ]
 
 [tool.setuptools]
