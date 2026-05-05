@@ -21,7 +21,7 @@ from scipy.sparse.linalg import spsolve_triangular
 
 _JL = None
 _LOADED_PROJECT: str | None = None
-_DEFAULT_BACKEND = "subprocess"
+_DEFAULT_BACKEND = "juliacall"
 
 _JULIA_SUBPROCESS_CODE = r"""
 using JutulDarcy
@@ -323,6 +323,20 @@ def _subprocess_input_payload(
 
 def _julia(julia_project: str | Path | None):
     global _JL, _LOADED_PROJECT
+    # Reuse the already-initialized Julia session from PyJutulDarcy when no
+    # explicit project is requested.
+    if julia_project is None and _JL is None:
+        try:
+            from .julia_import import jl as _parent_jl
+            _JL = _parent_jl
+            _LOADED_PROJECT = "__parent__"
+            return _JL
+        except (ImportError, Exception):
+            pass
+    # If the parent session is already loaded and no explicit project is
+    # requested, just return the cached session.
+    if julia_project is None and _LOADED_PROJECT == "__parent__":
+        return _JL
     project = _resolve_project(julia_project)
     project_key = str(project.resolve()) if project is not None else ""
     if _JL is None:
